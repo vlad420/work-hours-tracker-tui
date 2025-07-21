@@ -3,8 +3,10 @@ use ratatui::{
     DefaultTerminal,
     buffer::Buffer,
     crossterm::event::{self, Event, KeyCode, KeyEvent, KeyEventKind},
-    layout::Rect,
-    widgets::Widget,
+    layout::{Constraint, Layout, Rect},
+    style::Stylize,
+    text::Line,
+    widgets::{Block, BorderType, Widget},
 };
 
 #[derive(Default)]
@@ -44,5 +46,26 @@ impl App {
 
 // Displaying the application
 impl Widget for &mut App {
-    fn render(self, area: Rect, buf: &mut Buffer) {}
+    fn render(self, area: Rect, buf: &mut Buffer) {
+        let [main_layout] = Layout::vertical([Constraint::Fill(1)])
+            .margin(2)
+            .areas(area);
+
+        let app_title = Line::from(" Work Hours Tracker ".bold());
+
+        let instructions = Line::from(vec![
+            " Select ".into(),
+            "<J>/<K>".blue().bold(),
+            " Start/Stop ".into(),
+            "<Enter>".blue().bold(),
+            " Quit ".into(),
+            "<Q> ".blue().bold(),
+        ]);
+
+        Block::bordered()
+            .border_type(BorderType::Rounded)
+            .title(app_title.centered())
+            .title_bottom(instructions.centered())
+            .render(main_layout, buf);
+    }
 }
