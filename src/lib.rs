@@ -9,7 +9,7 @@ use ratatui::{
     widgets::{Block, BorderType, Widget},
 };
 
-#[derive(Default)]
+#[derive(Debug, Default)]
 pub struct App {
     exit: bool,
     mode: InputMode,
@@ -17,9 +17,9 @@ pub struct App {
 
 #[derive(Debug, Default)]
 enum InputMode {
-    Edit,
     #[default]
     Normal,
+    Edit,
 }
 
 impl App {
