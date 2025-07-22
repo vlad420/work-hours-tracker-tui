@@ -6,7 +6,7 @@ use ratatui::{
     layout::{Constraint, Layout, Rect},
     style::Stylize,
     text::{Line, Text},
-    widgets::{Block, BorderType, Padding, Paragraph, Widget},
+    widgets::{Block, BorderType, Padding, Paragraph, Row, Table, Widget},
 };
 
 #[derive(Debug, Default)]
@@ -97,13 +97,24 @@ impl Widget for &App {
             .margin(2)
             .areas(area);
 
-        let [job_layout, list_of_jobs_layout] =
-            Layout::vertical([Constraint::Length(8), Constraint::Fill(1)])
-                .margin(2)
-                .areas(main_layout);
+        let [spacer_l, inner_layout, spacer_r] = Layout::horizontal([
+            Constraint::Fill(1),
+            Constraint::Max(75),
+            Constraint::Fill(1),
+        ])
+        .areas(main_layout);
+
+        let [job_layout, spacer, list_of_jobs_layout] = Layout::vertical([
+            Constraint::Length(8),
+            Constraint::Length(2),
+            Constraint::Fill(1),
+        ])
+        .margin(2)
+        .areas(inner_layout);
 
         App::render_main_block(buf, main_layout);
         App::render_job_info_block(buf, job_layout);
+        App::render_table(buf, list_of_jobs_layout);
     }
 }
 
@@ -112,8 +123,8 @@ impl App {
         let app_title = Line::from(" Work Hours Tracker ".bold());
 
         let instructions = Line::from(vec![
-            " Help ".into(),
-            "<?>".blue().bold(),
+            // " Help ".into(),
+            // "<?>".blue().bold(),
             " Quit ".into(),
             "<Q> ".blue().bold(),
         ]);
@@ -121,7 +132,7 @@ impl App {
         Block::bordered()
             .border_type(BorderType::Rounded)
             .title(app_title.centered())
-            .title_bottom(instructions.centered())
+            .title(instructions.right_aligned())
             .render(area, buf);
     }
 
@@ -133,18 +144,67 @@ impl App {
             "<P> ".blue().bold(),
         ]);
 
+        let current_session_time_title = Line::from(" 00:00:00 ");
+
         let block = Block::bordered()
             .border_type(BorderType::Rounded)
             .padding(Padding::uniform(2))
             .title(" Cronometru Activ  ")
+            .title(current_session_time_title.right_aligned())
             .title_bottom(instructions);
 
         Paragraph::new(vec![
             // Line::raw("Sarcină: Dezvoltare interfață utilizator"),
-            Line::raw("Proiect: Proiectul Phoenix"),
-            Line::raw("Timp scurs: 01:23:45"),
+            Line::raw("Project: Proiectul Phoenix"),
+            Line::raw("Total time: 01:23:45"),
         ])
         .block(block)
         .render(area, buf);
+    }
+
+    fn render_table(buf: &mut Buffer, area: Rect) {
+        let rows = [Row::new(vec![
+            "1",
+            "09:01:15",
+            "10:25:00",
+            "01:23:45",
+            "Proiectul Phoenix",
+        ])];
+        let widths = [
+            Constraint::Length(3),
+            Constraint::Length(10),
+            Constraint::Length(10),
+            Constraint::Length(10),
+            Constraint::Fill(1),
+        ];
+        let instructions = Line::from(vec![
+            " Up ".into(),
+            "<K>".blue().bold(),
+            " Down ".into(),
+            "<J>".blue().bold(),
+            " New ".into(),
+            "<N>".blue().bold(),
+            " Edit ".into(),
+            "<E>".blue().bold(),
+            " Delete ".into(),
+            "<D>".blue().bold(),
+            " Filter ".into(),
+            "<F> ".blue().bold(),
+        ]);
+
+        let block = Block::bordered()
+            .border_type(BorderType::Rounded)
+            .padding(Padding::uniform(2))
+            .title(" All Jobs ")
+            .title_bottom(instructions.centered());
+
+        Table::new(rows, widths)
+            .block(block)
+            .header(
+                Row::new(vec!["Id", "Start", "End", "Duration", "Project"])
+                    // To add space between the header and the rest of the rows, specify the margin
+                    .bottom_margin(1),
+            )
+            .render(area, buf);
     }
 }
