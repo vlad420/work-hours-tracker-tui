@@ -5,7 +5,7 @@ use ratatui::{
     crossterm::event::{self, Event, KeyCode, KeyEvent, KeyEventKind},
     layout::{Constraint, Layout, Rect},
     style::Stylize,
-    text::{Line, Text},
+    text::Line,
     widgets::{Block, BorderType, Padding, Paragraph, Row, Table, Widget},
 };
 
@@ -97,14 +97,14 @@ impl Widget for &App {
             .margin(2)
             .areas(area);
 
-        let [spacer_l, inner_layout, spacer_r] = Layout::horizontal([
+        let [_, inner_layout, _] = Layout::horizontal([
             Constraint::Fill(1),
             Constraint::Max(75),
             Constraint::Fill(1),
         ])
         .areas(main_layout);
 
-        let [job_layout, spacer, list_of_jobs_layout] = Layout::vertical([
+        let [job_layout, _, list_of_jobs_layout] = Layout::vertical([
             Constraint::Length(8),
             Constraint::Length(2),
             Constraint::Fill(1),
@@ -125,31 +125,31 @@ impl App {
         let instructions = Line::from(vec![
             // " Help ".into(),
             // "<?>".blue().bold(),
-            " Quit ".into(),
+            " Quit ".gray(),
             "<Q> ".blue().bold(),
         ]);
 
         Block::bordered()
             .border_type(BorderType::Rounded)
             .title(app_title.centered())
-            .title(instructions.right_aligned())
+            .title(instructions)
             .render(area, buf);
     }
 
     fn render_job_info_block(buf: &mut Buffer, area: Rect) {
         let instructions = Line::from(vec![
-            " Start ".into(),
+            " Start ".gray(),
             "<S>".blue().bold(),
-            " Pause ".into(),
+            " Pause ".gray(),
             "<P> ".blue().bold(),
         ]);
 
-        let current_session_time_title = Line::from(" 00:00:00 ");
+        let current_session_time_title = Line::from(" 00:00:00 ".cyan());
 
         let block = Block::bordered()
             .border_type(BorderType::Rounded)
             .padding(Padding::uniform(2))
-            .title(" Cronometru Activ  ")
+            .title(" Cronometru Activ  ".green())
             .title(current_session_time_title.right_aligned())
             .title_bottom(instructions);
 
@@ -178,17 +178,17 @@ impl App {
             Constraint::Fill(1),
         ];
         let instructions = Line::from(vec![
-            " Up ".into(),
+            " Up ".gray(),
             "<K>".blue().bold(),
-            " Down ".into(),
+            " Down ".gray(),
             "<J>".blue().bold(),
-            " New ".into(),
+            " New ".gray(),
             "<N>".blue().bold(),
-            " Edit ".into(),
+            " Edit ".gray(),
             "<E>".blue().bold(),
-            " Delete ".into(),
+            " Delete ".gray(),
             "<D>".blue().bold(),
-            " Filter ".into(),
+            " Filter ".gray(),
             "<F> ".blue().bold(),
         ]);
 
