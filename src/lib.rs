@@ -5,8 +5,8 @@ use ratatui::{
     crossterm::event::{self, Event, KeyCode, KeyEvent, KeyEventKind},
     layout::{Constraint, Layout, Rect},
     style::Stylize,
-    text::Line,
-    widgets::{Block, BorderType, Widget},
+    text::{Line, Text},
+    widgets::{Block, BorderType, Padding, Paragraph, Widget},
 };
 
 #[derive(Debug, Default)]
@@ -97,12 +97,18 @@ impl Widget for &App {
             .margin(2)
             .areas(area);
 
-        App::render_main_layout(buf, main_layout);
+        let [job_layout, list_of_jobs_layout] =
+            Layout::vertical([Constraint::Percentage(25), Constraint::Fill(1)])
+                .margin(2)
+                .areas(main_layout);
+
+        App::render_main_block(buf, main_layout);
+        App::render_job_info_block(buf, job_layout);
     }
 }
 
 impl App {
-    fn render_main_layout(buf: &mut Buffer, main_layout: Rect) {
+    fn render_main_block(buf: &mut Buffer, area: Rect) {
         let app_title = Line::from(" Work Hours Tracker ".bold());
 
         let instructions = Line::from(vec![
@@ -116,6 +122,29 @@ impl App {
             .border_type(BorderType::Rounded)
             .title(app_title.centered())
             .title_bottom(instructions.centered())
-            .render(main_layout, buf);
+            .render(area, buf);
+    }
+
+    fn render_job_info_block(buf: &mut Buffer, area: Rect) {
+        let instructions = Line::from(vec![
+            " Start ".into(),
+            "<S>".blue().bold(),
+            " Pause ".into(),
+            "<P> ".blue().bold(),
+        ]);
+
+        let block = Block::bordered()
+            .border_type(BorderType::Rounded)
+            .padding(Padding::uniform(2))
+            .title(" Cronometru Activ  ")
+            .title_bottom(instructions);
+
+        Paragraph::new(vec![
+            Line::raw("Sarcină: Dezvoltare interfață utilizator"),
+            Line::raw("Proiect: Proiectul Phoenix"),
+            Line::raw("Timp scurs: 01:23:45"),
+        ])
+        .block(block)
+        .render(area, buf);
     }
 }
