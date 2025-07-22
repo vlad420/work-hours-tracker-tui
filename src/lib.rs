@@ -48,20 +48,22 @@ impl App {
         // In functie de modul de input
         if let InputMode::Normal = self.mode {
             match key.code {
-                KeyCode::Char('j') => todo!(),
-                KeyCode::Char('k') => todo!(),
-                KeyCode::Char('h') => todo!(),
+                KeyCode::Char('j') => todo!("Select Down"),
+                KeyCode::Char('k') => todo!("Select Up"),
+                KeyCode::Char('?') => todo!("Help menu"),
+                KeyCode::Char('s') => todo!("Start"),
+                KeyCode::Char('p') => todo!("Pause"),
                 KeyCode::Char('q') => self.quit(),
                 KeyCode::Char('e') => self.set_edit_mode(),
-                KeyCode::Enter => todo!(),
+
                 _ => {}
             }
         } else {
             match key.code {
                 KeyCode::Esc => self.set_normal_mode(),
-                KeyCode::Backspace => todo!(),
-                KeyCode::Enter => todo!(),
-                KeyCode::Char(c) => todo!(),
+                KeyCode::Backspace => todo!("Delete char"),
+                KeyCode::Enter => todo!("Confirm edit"),
+                KeyCode::Char(c) => todo!("Insert char {c}"),
                 _ => {}
             }
         }
@@ -96,14 +98,8 @@ impl App {
         let app_title = Line::from(" Work Hours Tracker ".bold());
 
         let instructions = Line::from(vec![
-            " Up ".into(),
-            "<K>".blue().bold(),
-            " Down ".into(),
-            "<J>".blue().bold(),
-            " Start/Stop ".into(),
-            "<Enter>".blue().bold(),
-            " Help Menu ".into(),
-            "<H>".blue().bold(),
+            " Help ".into(),
+            "<?>".blue().bold(),
             " Quit ".into(),
             "<Q> ".blue().bold(),
         ]);
