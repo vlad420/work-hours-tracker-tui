@@ -12,6 +12,14 @@ use ratatui::{
 #[derive(Default)]
 pub struct App {
     exit: bool,
+    mode: InputMode,
+}
+
+#[derive(Debug, Default)]
+enum InputMode {
+    Rename,
+    #[default]
+    Normal,
 }
 
 impl App {
