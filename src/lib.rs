@@ -60,10 +60,14 @@ impl App {
         let app_title = Line::from(" Work Hours Tracker ".bold());
 
         let instructions = Line::from(vec![
-            " Select ".into(),
-            "<J>/<K>".blue().bold(),
+            " Up ".into(),
+            "<K>".blue().bold(),
+            " Down ".into(),
+            "<J>".blue().bold(),
             " Start/Stop ".into(),
             "<Enter>".blue().bold(),
+            " Help Menu ".into(),
+            "<H>".blue().bold(),
             " Quit ".into(),
             "<Q> ".blue().bold(),
         ]);
