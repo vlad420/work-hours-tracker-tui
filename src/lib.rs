@@ -19,7 +19,7 @@ impl App {
     pub fn run(mut self, mut terminal: DefaultTerminal) -> Result<()> {
         while !self.exit {
             // Draw frame
-            terminal.draw(|frame| frame.render_widget(&mut self, frame.area()))?;
+            terminal.draw(|frame| frame.render_widget(&self, frame.area()))?;
 
             // Handle Events (in acest caz doar keyboard events)
             if let Event::Key(key) = event::read()? {
@@ -45,12 +45,18 @@ impl App {
 }
 
 // Displaying the application
-impl Widget for &mut App {
+impl Widget for &App {
     fn render(self, area: Rect, buf: &mut Buffer) {
         let [main_layout] = Layout::vertical([Constraint::Fill(1)])
             .margin(2)
             .areas(area);
 
+        App::render_main_layout(buf, main_layout);
+    }
+}
+
+impl App {
+    fn render_main_layout(buf: &mut Buffer, main_layout: Rect) {
         let app_title = Line::from(" Work Hours Tracker ".bold());
 
         let instructions = Line::from(vec![
