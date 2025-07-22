@@ -17,7 +17,7 @@ pub struct App {
 
 #[derive(Debug, Default)]
 enum InputMode {
-    Rename,
+    Edit,
     #[default]
     Normal,
 }
@@ -47,11 +47,26 @@ impl App {
 
         // In functie de modul de input
         if let InputMode::Normal = self.mode {
-            // Exit app
-            if let KeyCode::Char('q') = key.code {
-                self.exit = true;
+            match key.code {
+                KeyCode::Char('q') => self.quit(),
+                KeyCode::Char('e') => self.set_edit_mode(),
+                _ => {}
             }
+        } else if let KeyCode::Esc = key.code {
+            self.set_normal_mode();
         }
+    }
+
+    fn quit(&mut self) {
+        self.exit = true;
+    }
+
+    fn set_edit_mode(&mut self) {
+        self.mode = InputMode::Edit;
+    }
+
+    fn set_normal_mode(&mut self) {
+        self.mode = InputMode::Normal;
     }
 }
 
