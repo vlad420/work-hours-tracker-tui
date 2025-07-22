@@ -98,7 +98,7 @@ impl Widget for &App {
             .areas(area);
 
         let [job_layout, list_of_jobs_layout] =
-            Layout::vertical([Constraint::Percentage(25), Constraint::Fill(1)])
+            Layout::vertical([Constraint::Length(8), Constraint::Fill(1)])
                 .margin(2)
                 .areas(main_layout);
 
@@ -140,7 +140,7 @@ impl App {
             .title_bottom(instructions);
 
         Paragraph::new(vec![
-            Line::raw("Sarcină: Dezvoltare interfață utilizator"),
+            // Line::raw("Sarcină: Dezvoltare interfață utilizator"),
             Line::raw("Proiect: Proiectul Phoenix"),
             Line::raw("Timp scurs: 01:23:45"),
         ])
