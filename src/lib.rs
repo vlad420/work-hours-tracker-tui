@@ -19,7 +19,8 @@ pub struct App {
 enum InputMode {
     #[default]
     Normal,
-    Edit,
+    EditJob,
+    FilterJobs,
 }
 
 impl App {
@@ -46,27 +47,34 @@ impl App {
         }
 
         // In functie de modul de input
-        if let InputMode::Normal = self.mode {
-            match key.code {
+        match self.mode {
+            InputMode::Normal => match key.code {
                 KeyCode::Char('j') => todo!("Select Down"),
                 KeyCode::Char('k') => todo!("Select Up"),
                 KeyCode::Char('?') => todo!("Help menu"),
                 KeyCode::Char('s') => todo!("Start"),
                 KeyCode::Char('p') => todo!("Pause"),
+                KeyCode::Char('n') => todo!("New Job"),
+                KeyCode::Char('d') => todo!("Delete Job"),
+                KeyCode::Char('f') => todo!("Filter Jobs"),
                 KeyCode::Char('q') => self.quit(),
                 KeyCode::Char('e') => self.set_edit_mode(),
-
-                _ => {}
-            }
-        } else {
-            match key.code {
+                _ => (),
+            },
+            InputMode::EditJob => match key.code {
                 KeyCode::Esc => self.set_normal_mode(),
                 KeyCode::Backspace => todo!("Delete char"),
                 KeyCode::Enter => todo!("Confirm edit"),
-                KeyCode::Char(c) => todo!("Insert char {c}"),
-                _ => {}
-            }
-        }
+                KeyCode::Char(c) => todo!("Insert char to Job name {c}"),
+                _ => (),
+            },
+            InputMode::FilterJobs => match key.code {
+                KeyCode::Char(c) => todo!("Insert char to Filter Jobs input {c}"),
+                KeyCode::Backspace => todo!("Delete char from Filter Jobs input"),
+                KeyCode::Esc => self.set_normal_mode(),
+                _ => (),
+            },
+        };
     }
 
     fn quit(&mut self) {
@@ -74,7 +82,7 @@ impl App {
     }
 
     fn set_edit_mode(&mut self) {
-        self.mode = InputMode::Edit;
+        self.mode = InputMode::EditJob;
     }
 
     fn set_normal_mode(&mut self) {
