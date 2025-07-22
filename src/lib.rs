@@ -45,9 +45,12 @@ impl App {
             return;
         }
 
-        // Exit app
-        if let KeyCode::Char('q') = key.code {
-            self.exit = true;
+        // In functie de modul de input
+        if let InputMode::Normal = self.mode {
+            // Exit app
+            if let KeyCode::Char('q') = key.code {
+                self.exit = true;
+            }
         }
     }
 }
