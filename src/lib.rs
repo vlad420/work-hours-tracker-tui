@@ -48,12 +48,22 @@ impl App {
         // In functie de modul de input
         if let InputMode::Normal = self.mode {
             match key.code {
+                KeyCode::Char('j') => todo!(),
+                KeyCode::Char('k') => todo!(),
+                KeyCode::Char('h') => todo!(),
                 KeyCode::Char('q') => self.quit(),
                 KeyCode::Char('e') => self.set_edit_mode(),
+                KeyCode::Enter => todo!(),
                 _ => {}
             }
-        } else if let KeyCode::Esc = key.code {
-            self.set_normal_mode();
+        } else {
+            match key.code {
+                KeyCode::Esc => self.set_normal_mode(),
+                KeyCode::Backspace => todo!(),
+                KeyCode::Enter => todo!(),
+                KeyCode::Char(c) => todo!(),
+                _ => {}
+            }
         }
     }
 
