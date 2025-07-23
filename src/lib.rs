@@ -154,7 +154,7 @@ impl App {
             .padding(Padding::uniform(2))
             .title(title)
             .title(current_session_time_title.right_aligned())
-            .title_bottom(instructions);
+            .title_bottom(instructions.centered());
 
         Paragraph::new(vec![
             Line::raw("Project: Proiectul Phoenix"),
