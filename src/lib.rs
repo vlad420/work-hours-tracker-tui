@@ -125,8 +125,8 @@ impl App {
         let instructions = Line::from(vec![
             // " Help ".into(),
             // "<?>".blue().bold(),
-            " Quit ".gray(),
-            "<Q> ".blue().bold(),
+            " [Q]".blue().bold(),
+            "uit ".gray(),
         ]);
 
         Block::bordered()
@@ -138,10 +138,10 @@ impl App {
 
     fn render_job_info_block(buf: &mut Buffer, area: Rect) {
         let instructions = Line::from(vec![
-            " Start ".gray(),
-            "<S>".blue().bold(),
-            " Pause ".gray(),
-            "<P> ".blue().bold(),
+            " [S]".blue().bold(),
+            "tart ".gray(),
+            "[P]".blue().bold(),
+            "ause ".gray(),
         ]);
 
         let current_session_time_title = Line::from(" 00:00:00 ".cyan());
@@ -178,18 +178,18 @@ impl App {
             Constraint::Fill(1),
         ];
         let instructions = Line::from(vec![
-            " Up ".gray(),
-            "<K>".blue().bold(),
-            " Down ".gray(),
-            "<J>".blue().bold(),
-            " New ".gray(),
-            "<N>".blue().bold(),
-            " Edit ".gray(),
-            "<E>".blue().bold(),
-            " Delete ".gray(),
-            "<D>".blue().bold(),
-            " Filter ".gray(),
-            "<F> ".blue().bold(),
+            " [K]".blue().bold(),
+            "Up ".gray(),
+            " [J]".blue().bold(),
+            "Down ".gray(),
+            " [N]".blue().bold(),
+            "ew ".gray(),
+            " [E]".blue().bold(),
+            "dit ".gray(),
+            " [D]".blue().bold(),
+            "elete ".gray(),
+            " [F]".blue().bold(),
+            "ilter ".gray(),
         ]);
 
         let block = Block::bordered()
