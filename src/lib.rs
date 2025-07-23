@@ -121,6 +121,7 @@ impl Widget for &App {
 impl App {
     fn render_main_block(buf: &mut Buffer, area: Rect) {
         let app_title = Line::from(" Work Hours Tracker ".bold());
+        let author = Line::from(vec![" by ".gray(), "Vlad Mehedințu ".gray().bold()]);
 
         let instructions = Line::from(vec![
             // " Help ".into(),
@@ -133,6 +134,7 @@ impl App {
             .border_type(BorderType::Rounded)
             .title(app_title.centered())
             .title(instructions)
+            .title_bottom(author.right_aligned())
             .render(area, buf);
     }
 
@@ -144,17 +146,17 @@ impl App {
             "ause ".gray(),
         ]);
 
-        let current_session_time_title = Line::from(" 00:00:00 ".cyan());
+        let current_session_time_title = Line::from(" 00:00:00 ".cyan().bold());
+        let title = Line::from(vec![" Cronometru ".into(), "Activ ".green().bold()]);
 
         let block = Block::bordered()
             .border_type(BorderType::Rounded)
             .padding(Padding::uniform(2))
-            .title(" Cronometru Activ  ".green())
+            .title(title)
             .title(current_session_time_title.right_aligned())
             .title_bottom(instructions);
 
         Paragraph::new(vec![
-            // Line::raw("Sarcină: Dezvoltare interfață utilizator"),
             Line::raw("Project: Proiectul Phoenix"),
             Line::raw("Total time: 01:23:45"),
         ])
@@ -165,17 +167,18 @@ impl App {
     fn render_table(buf: &mut Buffer, area: Rect) {
         let rows = [Row::new(vec![
             "1",
-            "09:01:15",
-            "10:25:00",
-            "01:23:45",
             "Proiectul Phoenix",
-        ])];
+            "2025-07-23",
+            "10:25:00",
+            "Completed",
+        ])
+        .gray()];
         let widths = [
             Constraint::Length(3),
-            Constraint::Length(10),
-            Constraint::Length(10),
-            Constraint::Length(10),
             Constraint::Fill(1),
+            Constraint::Length(12),
+            Constraint::Length(12),
+            Constraint::Length(12),
         ];
         let instructions = Line::from(vec![
             " [K]".blue().bold(),
@@ -201,9 +204,9 @@ impl App {
         Table::new(rows, widths)
             .block(block)
             .header(
-                Row::new(vec!["Id", "Start", "End", "Duration", "Project"])
+                Row::new(vec!["Id", "Project", "Created", "Duration", "Status"])
                     // To add space between the header and the rest of the rows, specify the margin
-                    .bottom_margin(1),
+                    .bottom_margin(1), // .bold(),
             )
             .render(area, buf);
     }
