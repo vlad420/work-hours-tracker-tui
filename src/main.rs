@@ -1,5 +1,5 @@
 use color_eyre::Result;
-use experiment::App;
+use work_hours_tracker::app::App;
 
 fn main() -> Result<()> {
     color_eyre::install()?;
