@@ -40,7 +40,7 @@ pub fn render_all_jobs_block(buf: &mut Buffer, area: Rect) {
     let block = Block::bordered()
         .border_type(BorderType::Rounded)
         .padding(Padding::uniform(2))
-        .title(" All Jobs ")
+        .title(" All Jobs ".bold())
         .title_bottom(instructions.centered());
 
     Table::new(rows, widths)
