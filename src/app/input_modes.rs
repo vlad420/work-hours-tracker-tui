@@ -10,33 +10,95 @@ impl App {
             return;
         }
 
+        log::debug!("Handling key event in {:?} mode: {:?}", self.mode, key.code);
+
         // In functie de modul de input
         match self.mode {
             InputMode::Normal => match key.code {
-                KeyCode::Char('j') => todo!("Select Down"),
-                KeyCode::Char('k') => todo!("Select Up"),
-                KeyCode::Char('?') => todo!("Help menu"),
-                KeyCode::Char('s') => todo!("Start"),
-                KeyCode::Char('p') => todo!("Pause"),
-                KeyCode::Char('n') => todo!("New Job"),
-                KeyCode::Char('d') => todo!("Delete Job"),
-                KeyCode::Char('f') => todo!("Filter Jobs"),
-                KeyCode::Char('q') => self.quit(),
-                KeyCode::Char('e') => self.set_edit_mode(),
-                _ => (),
+                KeyCode::Char('j') => {
+                    log::debug!("User pressed 'j' - Select Down (not implemented)");
+                    todo!("Select Down")
+                },
+                KeyCode::Char('k') => {
+                    log::debug!("User pressed 'k' - Select Up (not implemented)");
+                    todo!("Select Up")
+                },
+                KeyCode::Char('?') => {
+                    log::debug!("User pressed '?' - Help menu (not implemented)");
+                    todo!("Help menu")
+                },
+                KeyCode::Char('s') => {
+                    log::debug!("User pressed 's' - Start (not implemented)");
+                    todo!("Start")
+                },
+                KeyCode::Char('p') => {
+                    log::debug!("User pressed 'p' - Pause (not implemented)");
+                    todo!("Pause")
+                },
+                KeyCode::Char('n') => {
+                    log::debug!("User pressed 'n' - New Job (not implemented)");
+                    todo!("New Job")
+                },
+                KeyCode::Char('d') => {
+                    log::debug!("User pressed 'd' - Delete Job (not implemented)");
+                    todo!("Delete Job")
+                },
+                KeyCode::Char('f') => {
+                    log::debug!("User pressed 'f' - Filter Jobs (not implemented)");
+                    todo!("Filter Jobs")
+                },
+                KeyCode::Char('q') => {
+                    log::info!("User pressed 'q' - Quit application");
+                    self.quit()
+                },
+                KeyCode::Char('e') => {
+                    log::info!("User pressed 'e' - Enter edit mode");
+                    self.set_edit_mode()
+                },
+                KeyCode::Char(c) => {
+                    log::warn!("User pressed unhandled character '{}' in Normal mode", c);
+                },
+                _ => {
+                    log::trace!("User pressed unhandled key: {:?}", key.code);
+                },
             },
             InputMode::EditJob => match key.code {
-                KeyCode::Esc => self.set_normal_mode(),
-                KeyCode::Backspace => todo!("Delete char"),
-                KeyCode::Enter => todo!("Confirm edit"),
-                KeyCode::Char(c) => todo!("Insert char to Job name {c}"),
-                _ => (),
+                KeyCode::Esc => {
+                    log::info!("User pressed Esc in EditJob mode - returning to Normal mode");
+                    self.set_normal_mode()
+                },
+                KeyCode::Backspace => {
+                    log::debug!("User pressed Backspace in EditJob mode (not implemented)");
+                    todo!("Delete char")
+                },
+                KeyCode::Enter => {
+                    log::debug!("User pressed Enter in EditJob mode (not implemented)");
+                    todo!("Confirm edit")
+                },
+                KeyCode::Char(c) => {
+                    log::debug!("User typed '{}' in EditJob mode (not implemented)", c);
+                    todo!("Insert char to Job name {c}")
+                },
+                _ => {
+                    log::trace!("User pressed unhandled key in EditJob mode: {:?}", key.code);
+                },
             },
             InputMode::FilterJobs => match key.code {
-                KeyCode::Char(c) => todo!("Insert char to Filter Jobs input {c}"),
-                KeyCode::Backspace => todo!("Delete char from Filter Jobs input"),
-                KeyCode::Esc => self.set_normal_mode(),
-                _ => (),
+                KeyCode::Char(c) => {
+                    log::debug!("User typed '{}' in FilterJobs mode (not implemented)", c);
+                    todo!("Insert char to Filter Jobs input {c}")
+                },
+                KeyCode::Backspace => {
+                    log::debug!("User pressed Backspace in FilterJobs mode (not implemented)");
+                    todo!("Delete char from Filter Jobs input")
+                },
+                KeyCode::Esc => {
+                    log::info!("User pressed Esc in FilterJobs mode - returning to Normal mode");
+                    self.set_normal_mode()
+                },
+                _ => {
+                    log::trace!("User pressed unhandled key in FilterJobs mode: {:?}", key.code);
+                },
             },
         };
     }
