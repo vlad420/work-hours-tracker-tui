@@ -7,6 +7,8 @@ use ratatui::{
 
 use color_eyre::Result;
 
+use crate::database::models::Job;
+
 #[derive(Debug, Default)]
 pub enum InputMode {
     #[default]
@@ -19,6 +21,11 @@ pub enum InputMode {
 pub struct App {
     exit: bool,
     mode: InputMode,
+    jobs: Vec<Job>,
+    current_job_id: Option<u64>,
+    selected_job_index: usize,
+    filter_text: String,
+    edit_buffer: String,
 }
 
 impl App {
