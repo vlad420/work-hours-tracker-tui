@@ -138,4 +138,21 @@ impl App {
         };
         self.table_state.select(Some(i));
     }
+
+    pub fn delete_job(&mut self) {
+        if let Some(selected) = self.table_state.selected() {
+            log::info!("App::delete_job - Deleting job at index {selected}");
+            self.jobs.remove(selected);
+            // Adjust selection
+            if self.jobs.is_empty() {
+                self.table_state.select(None);
+            } else if selected >= self.jobs.len() {
+                self.table_state.select(Some(self.jobs.len() - 1));
+            } else {
+                self.table_state.select(Some(selected));
+            }
+        } else {
+            log::warn!("App::delete_job - No job selected to delete");
+        }
+    }
 }

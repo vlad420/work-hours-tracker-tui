@@ -41,7 +41,7 @@ impl App {
                 }
                 KeyCode::Char('d') => {
                     log::debug!("User pressed 'd' - Delete Job (not implemented)");
-                    todo!("Delete Job")
+                    self.delete_job()
                 }
                 KeyCode::Char('f') => {
                     log::debug!("User pressed 'f' - Filter Jobs (not implemented)");
