@@ -23,6 +23,7 @@ pub struct App {
     mode: InputMode,
     jobs: Vec<Job>,
     current_job_id: Option<u64>,
+    current_job_session_seconds: Option<u64>,
     selected_job_index: usize,
     filter_text: String,
     edit_buffer: String,
