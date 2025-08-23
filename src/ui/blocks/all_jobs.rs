@@ -9,13 +9,6 @@ use ratatui::{
 pub fn render_all_jobs_block(buf: &mut Buffer, area: Rect) {
     let rows = [
         Row::new(vec![
-            // "1",
-            // "Proiectul Phoenix",
-            // "10:25:00",
-            // "Completed",
-            // "Paid",
-            // "2025-07-23",
-            // "2025-08-23",
             Cell::new("1"),
             Cell::new("Proiectul Phoenix"),
             Cell::new("10:25:00"),
