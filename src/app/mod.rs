@@ -7,7 +7,7 @@ use ratatui::{
 
 use color_eyre::Result;
 
-use crate::database::models::Job;
+use crate::database::models::{Job, JobStatus, PaidStatus};
 
 #[derive(Debug, Default)]
 pub enum InputMode {
@@ -16,12 +16,12 @@ pub enum InputMode {
     EditJob,
     FilterJobs,
 }
-
 #[derive(Debug, Default)]
 pub struct App {
     exit: bool,
     mode: InputMode,
-    jobs: Vec<Job>,
+    pub table_state: ratatui::widgets::TableState,
+    pub jobs: Vec<Job>,
     current_job_id: Option<u64>,
     current_job_session_seconds: Option<u64>,
     selected_job_index: usize,
@@ -40,9 +40,56 @@ impl App {
         log::info!("App::run - Starting application main loop");
         log::debug!("Initial app state: {self:?}");
 
+        // Temporary: populate with some dummy jobs
+
+        self.jobs = vec![
+            Job {
+                id: 1,
+                name: String::from("Proiectul Phoenix"),
+                duration: 10 * 3600 + 25 * 60,
+                status: JobStatus::Completed,
+                paid_status: PaidStatus::Paid,
+                created_at: chrono::DateTime::parse_from_rfc3339("2025-07-23T00:00:00Z")
+                    .unwrap()
+                    .into(),
+                ended_at: Some(
+                    chrono::DateTime::parse_from_rfc3339("2025-08-23T00:00:00Z")
+                        .unwrap()
+                        .into(),
+                ),
+            },
+            Job {
+                id: 2,
+                name: String::from("Proiectul Apollo"),
+                duration: 5 * 3600 + 15 * 60,
+                status: JobStatus::Completed,
+                paid_status: PaidStatus::Pending,
+                created_at: chrono::DateTime::parse_from_rfc3339("2025-07-25T00:00:00Z")
+                    .unwrap()
+                    .into(),
+                ended_at: Some(
+                    chrono::DateTime::parse_from_rfc3339("2025-08-20T00:00:00Z")
+                        .unwrap()
+                        .into(),
+                ),
+            },
+            Job {
+                id: 3,
+                name: String::from("Proiectul Hermes"),
+                duration: 2 * 3600 + 30 * 60,
+                status: JobStatus::Running,
+                paid_status: PaidStatus::Pending,
+                created_at: chrono::DateTime::parse_from_rfc3339("2025-08-01T00:00:00Z")
+                    .unwrap()
+                    .into(),
+                ended_at: None,
+            },
+        ];
+        self.table_state.select(Some(0));
+
         while !self.exit {
             // Draw frame
-            terminal.draw(|frame| frame.render_widget(&self, frame.area()))?;
+            terminal.draw(|frame| frame.render_widget(&mut self, frame.area()))?;
 
             // Handle Events (in acest caz doar keyboard events)
             if let Event::Key(key) = event::read()? {
@@ -74,5 +121,21 @@ impl App {
             self.mode
         );
         self.mode = InputMode::Normal;
+    }
+
+    pub fn next(&mut self) {
+        let i = match self.table_state.selected() {
+            Some(i) if i + 1 < self.jobs.len() => i + 1,
+            _ => 0,
+        };
+        self.table_state.select(Some(i));
+    }
+
+    pub fn prev(&mut self) {
+        let i = match self.table_state.selected() {
+            Some(0) | None => self.jobs.len() - 1,
+            Some(i) => i - 1,
+        };
+        self.table_state.select(Some(i));
     }
 }

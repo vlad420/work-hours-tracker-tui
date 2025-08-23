@@ -2,17 +2,14 @@ use chrono::{DateTime, Utc};
 
 #[derive(Debug)]
 pub enum JobStatus {
-    Pending,
     Running,
     Completed,
-    Failed,
 }
 
 #[derive(Debug)]
 pub enum PaidStatus {
     Pending,
     Paid,
-    Unpaid,
 }
 
 #[derive(Debug)]

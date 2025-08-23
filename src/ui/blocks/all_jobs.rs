@@ -1,41 +1,70 @@
 use ratatui::{
     buffer::Buffer,
     layout::{Constraint, Rect},
-    style::Stylize,
+    style::{Style, Stylize},
     text::Line,
-    widgets::{Block, BorderType, Cell, Padding, Row, Table, Widget},
+    widgets::{Block, BorderType, Cell, Padding, Row, StatefulWidget, Table},
 };
 
-pub fn render_all_jobs_block(buf: &mut Buffer, area: Rect) {
-    let rows = [
+use crate::database::models::Job;
+
+pub fn render_all_jobs_block(
+    buf: &mut Buffer,
+    area: Rect,
+    state: &mut ratatui::widgets::TableState,
+    jobs: &[Job],
+) {
+    // let rows = [
+    //     Row::new(vec![
+    //         Cell::new("1"),
+    //         Cell::new("Proiectul Phoenix"),
+    //         Cell::new("10:25:00"),
+    //         Cell::new("Completed").green(),
+    //         Cell::new("Paid").green(),
+    //         Cell::new("2025-07-23"),
+    //         Cell::new("2025-08-23"),
+    //     ]),
+    //     Row::new(vec![
+    //         Cell::new("2"),
+    //         Cell::new("Proiectul Apollo"),
+    //         Cell::new("05:15:00"),
+    //         Cell::new("Completed").green(),
+    //         Cell::new("Pending").yellow(),
+    //         Cell::new("2025-07-25"),
+    //         Cell::new("2025-08-20"),
+    //     ]),
+    //     Row::new(vec![
+    //         Cell::new("3"),
+    //         Cell::new("Proiectul Hermes"),
+    //         Cell::new("02:30:00"),
+    //         Cell::new("In Progress").yellow(),
+    //         Cell::new("Pending").yellow(),
+    //         Cell::new("2025-08-01"),
+    //         Cell::new("-"),
+    //     ]),
+    // ];
+
+    let rows = jobs.iter().map(|job| {
         Row::new(vec![
-            Cell::new("1"),
-            Cell::new("Proiectul Phoenix"),
-            Cell::new("10:25:00"),
-            Cell::new("Completed").green(),
-            Cell::new("Paid").green(),
-            Cell::new("2025-07-23"),
-            Cell::new("2025-08-23"),
-        ]),
-        Row::new(vec![
-            Cell::new("2"),
-            Cell::new("Proiectul Apollo"),
-            Cell::new("05:15:00"),
-            Cell::new("Completed").green(),
-            Cell::new("Pending").yellow(),
-            Cell::new("2025-07-25"),
-            Cell::new("2025-08-20"),
-        ]),
-        Row::new(vec![
-            Cell::new("3"),
-            Cell::new("Proiectul Hermes"),
-            Cell::new("02:30:00"),
-            Cell::new("In Progress").yellow(),
-            Cell::new("Pending").yellow(),
-            Cell::new("2025-08-01"),
-            Cell::new("-"),
-        ]),
-    ];
+            Cell::new(job.id.to_string()),
+            Cell::new(job.name.as_str()),
+            Cell::new(format!(
+                "{:02}:{:02}:{:02}",
+                job.duration / 3600,
+                (job.duration % 3600) / 60,
+                job.duration % 60
+            )),
+            Cell::new(match job.status {
+                crate::database::models::JobStatus::Completed => "Completed".green(),
+                crate::database::models::JobStatus::Running => "In Progress".yellow(),
+            }),
+            Cell::new(match job.paid_status {
+                crate::database::models::PaidStatus::Paid => "Paid".green(),
+                crate::database::models::PaidStatus::Pending => "Pending".yellow(),
+            }),
+        ])
+    });
+
     let widths = [
         Constraint::Length(3),
         Constraint::Fill(1),
@@ -64,12 +93,13 @@ pub fn render_all_jobs_block(buf: &mut Buffer, area: Rect) {
         .title(" All Jobs ".bold())
         .title_bottom(instructions.centered());
 
-    Table::new(rows, widths)
+    let table = Table::new(rows, widths)
         .block(block)
         .header(
             Row::new(vec!["No.", "Project", "Duration", "Status", "Paid"])
                 .bottom_margin(1)
                 .bold(),
         )
-        .render(area, buf);
+        .row_highlight_style(Style::new().cyan());
+    table.render(area, buf, state);
 }

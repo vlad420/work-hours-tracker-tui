@@ -17,11 +17,11 @@ impl App {
             InputMode::Normal => match key.code {
                 KeyCode::Char('j') => {
                     log::debug!("User pressed 'j' - Select Down (not implemented)");
-                    todo!("Select Down")
+                    self.next();
                 }
                 KeyCode::Char('k') => {
                     log::debug!("User pressed 'k' - Select Up (not implemented)");
-                    todo!("Select Up")
+                    self.prev();
                 }
                 KeyCode::Char('?') => {
                     log::debug!("User pressed '?' - Help menu (not implemented)");
