@@ -143,6 +143,10 @@ impl App {
         }
     }
 
+    pub fn exit_selection(&mut self) {
+        self.table_state.select(None);
+    }
+
     pub fn delete_job(&mut self) {
         if let Some(selected) = self.table_state.selected() {
             log::info!("App::delete_job - Deleting job at index {selected}");

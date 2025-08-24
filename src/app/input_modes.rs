@@ -27,6 +27,10 @@ impl App {
                     log::debug!("User pressed Enter - Select Job");
                     self.select_job();
                 }
+                KeyCode::Esc => {
+                    log::info!("User pressed Esc in Normal mode - exiting selection");
+                    self.exit_selection()
+                }
                 KeyCode::Char('s') => {
                     log::debug!("User pressed 's' - Start (not implemented)");
                     todo!("Start")
