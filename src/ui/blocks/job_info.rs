@@ -9,6 +9,7 @@ use ratatui::{
 use crate::app::App;
 
 pub fn render_job_info_block(buf: &mut Buffer, area: Rect, app: &App) {
+    log::trace!("Rendering job info block - area: {:?}, current_job_id: {:?}", area, app.current_job_id);
     let instructions = Line::from(vec![
         " [S]".blue().bold(),
         "tart ".gray(),
@@ -24,11 +25,11 @@ pub fn render_job_info_block(buf: &mut Buffer, area: Rect, app: &App) {
         seconds % 60
     ).cyan().bold());
     let status_text = if app.is_timer_running() {
-        "Pornit ".green().bold()
+        "Running ".green().bold()
     } else {
-        "Pauză ".yellow().bold()
+        "Paused ".yellow().bold()
     };
-    let title = Line::from(vec![" Cronometer ".into(), status_text]);
+    let title = Line::from(vec![" Timer ".into(), status_text]);
 
     let block = Block::bordered()
         .border_type(BorderType::Rounded)
@@ -53,10 +54,11 @@ pub fn render_job_info_block(buf: &mut Buffer, area: Rect, app: &App) {
             .block(block)
             .render(area, buf);
         } else {
-            log::warn!("App::render_job_info_block - No job found for id {current_job_id}");
+            log::warn!("render_job_info_block - No job found for id {current_job_id}");
             Paragraph::new(vec![Line::raw("No job selected")]).block(block).render(area, buf);
         }
     } else {
         Paragraph::new(vec![Line::raw("No job selected")]).block(block).render(area, buf);
     }
+    log::trace!("Job info block rendering complete");
 }

@@ -96,14 +96,27 @@ impl App {
 
         while !self.exit {
             // Draw frame
-            terminal.draw(|frame| frame.render_widget(&mut self, frame.area()))?;
+            if let Err(e) = terminal.draw(|frame| frame.render_widget(&mut self, frame.area())) {
+                log::error!("Failed to draw terminal frame: {e}");
+                return Err(e.into());
+            }
 
             // Poll for events with 250ms timeout
-            if event::poll(Duration::from_millis(250))? {
-                // Handle Events (in acest caz doar keyboard events)
-                if let Event::Key(key) = event::read()? {
-                    log::trace!("Received key event: {key:?}");
-                    self.handle_key(key);
+            if let Err(e) = event::poll(Duration::from_millis(250)) {
+                log::error!("Failed to poll for events: {e}");
+                return Err(e.into());
+            } else if event::poll(Duration::from_millis(250))? {
+                // Handle Events (keyboard events only)
+                match event::read() {
+                    Ok(Event::Key(key)) => {
+                        log::trace!("Received key event: {key:?}");
+                        self.handle_key(key);
+                    },
+                    Ok(_) => {}, // Ignore non-key events
+                    Err(e) => {
+                        log::error!("Failed to read event: {e}");
+                        return Err(e.into());
+                    }
                 }
             } else {
                 // Timeout occurred - update timer if running

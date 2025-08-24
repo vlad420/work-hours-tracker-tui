@@ -14,6 +14,7 @@ pub fn render_all_jobs_block(
     state: &mut ratatui::widgets::TableState,
     jobs: &[Job],
 ) {
+    log::trace!("Rendering all jobs block - area: {:?}, job_count: {}", area, jobs.len());
     // let rows = [
     //     Row::new(vec![
     //         Cell::new("1"),
@@ -102,4 +103,5 @@ pub fn render_all_jobs_block(
         )
         .row_highlight_style(Style::new().cyan());
     table.render(area, buf, state);
+    log::trace!("All jobs table rendering complete");
 }

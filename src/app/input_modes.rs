@@ -32,23 +32,23 @@ impl App {
                     self.exit_selection()
                 }
                 KeyCode::Char('s') => {
-                    log::debug!("User pressed 's' - Start (not implemented)");
+                    log::info!("User pressed 's' - Start job");
                     self.start_job()
                 }
                 KeyCode::Char('p') => {
-                    log::debug!("User pressed 'p' - Pause (not implemented)");
+                    log::info!("User pressed 'p' - Pause job");
                     self.pause_job()
                 }
                 KeyCode::Char('n') => {
-                    log::debug!("User pressed 'n' - New Job (not implemented)");
+                    log::info!("User pressed 'n' - New job (not implemented)");
                     todo!("New Job")
                 }
                 KeyCode::Char('d') => {
-                    log::debug!("User pressed 'd' - Delete Job (not implemented)");
+                    log::info!("User pressed 'd' - Delete job");
                     self.delete_job()
                 }
                 KeyCode::Char('f') => {
-                    log::debug!("User pressed 'f' - Filter Jobs (not implemented)");
+                    log::info!("User pressed 'f' - Filter jobs (not implemented)");
                     todo!("Filter Jobs")
                 }
                 KeyCode::Char('q') => {
