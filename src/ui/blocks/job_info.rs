@@ -6,7 +6,9 @@ use ratatui::{
     widgets::{Block, BorderType, Padding, Paragraph, Widget},
 };
 
-pub fn render_job_info_block(buf: &mut Buffer, area: Rect) {
+use crate::database::models::Job;
+
+pub fn render_job_info_block(buf: &mut Buffer, area: Rect, job: &Job) {
     let instructions = Line::from(vec![
         " [S]".blue().bold(),
         "tart ".gray(),
@@ -25,8 +27,13 @@ pub fn render_job_info_block(buf: &mut Buffer, area: Rect) {
         .title_bottom(instructions.centered());
 
     Paragraph::new(vec![
-        Line::raw("Project: Proiectul Phoenix"),
-        Line::raw("Total time: 01:23:45"),
+        Line::raw(format!("Project: {}", job.name)),
+        Line::raw(format!(
+            "Total time: {:02}:{:02}:{:02}",
+            job.duration / 3600,
+            (job.duration % 3600) / 60,
+            job.duration % 60
+        )),
     ])
     .block(block)
     .render(area, buf);

@@ -24,7 +24,7 @@ pub struct App {
     pub jobs: Vec<Job>,
     current_job_id: Option<u64>,
     current_job_session_seconds: Option<u64>,
-    selected_job_index: usize,
+    pub selected_job_index: usize,
     filter_text: String,
     edit_buffer: String,
 }
@@ -138,6 +138,12 @@ impl App {
             Some(i) => i - 1,
         };
         self.table_state.select(Some(i));
+    }
+
+    pub fn select_job(&mut self) {
+        if let Some(selected) = self.table_state.selected() {
+            self.selected_job_index = selected;
+        }
     }
 
     pub fn delete_job(&mut self) {

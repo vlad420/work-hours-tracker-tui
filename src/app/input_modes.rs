@@ -23,6 +23,10 @@ impl App {
                     log::debug!("User pressed 'k' - Select Up (not implemented)");
                     self.prev();
                 }
+                KeyCode::Enter => {
+                    log::debug!("User pressed Enter - Select Job");
+                    self.select_job();
+                }
                 KeyCode::Char('?') => {
                     log::debug!("User pressed '?' - Help menu (not implemented)");
                     todo!("Help menu")

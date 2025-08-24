@@ -23,7 +23,7 @@ impl Widget for &mut App {
         );
 
         blocks::render_main_block(buf, app_layout.main);
-        blocks::render_job_info_block(buf, app_layout.job);
+        blocks::render_job_info_block(buf, app_layout.job, &self.jobs[self.selected_job_index]);
         blocks::render_all_jobs_block(buf, app_layout.all_jobs, &mut self.table_state, &self.jobs);
 
         log::trace!("UI frame rendering complete");
