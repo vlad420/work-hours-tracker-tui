@@ -16,7 +16,7 @@ pub fn render_job_info_block(buf: &mut Buffer, area: Rect, app: &App) {
         "ause ".gray(),
     ]);
 
-    let current_session_time_title = Line::from(" 00:00:00 ".cyan().bold());
+    let current_session_time_title = Line::from(format!(" {} ", app.current_job_session_seconds.unwrap_or(0)).cyan().bold());
     let title = Line::from(vec![" Cronometer ".into(), "Activ ".green().bold()]);
 
     let block = Block::bordered()

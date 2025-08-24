@@ -33,11 +33,11 @@ impl App {
                 }
                 KeyCode::Char('s') => {
                     log::debug!("User pressed 's' - Start (not implemented)");
-                    todo!("Start")
+                    self.start_job()
                 }
                 KeyCode::Char('p') => {
                     log::debug!("User pressed 'p' - Pause (not implemented)");
-                    todo!("Pause")
+                    self.pause_job()
                 }
                 KeyCode::Char('n') => {
                     log::debug!("User pressed 'n' - New Job (not implemented)");
