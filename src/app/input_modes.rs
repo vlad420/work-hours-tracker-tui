@@ -27,10 +27,6 @@ impl App {
                     log::debug!("User pressed Enter - Select Job");
                     self.select_job();
                 }
-                KeyCode::Char('?') => {
-                    log::debug!("User pressed '?' - Help menu (not implemented)");
-                    todo!("Help menu")
-                }
                 KeyCode::Char('s') => {
                     log::debug!("User pressed 's' - Start (not implemented)");
                     todo!("Start")

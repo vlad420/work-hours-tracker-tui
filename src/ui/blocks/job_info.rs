@@ -6,9 +6,9 @@ use ratatui::{
     widgets::{Block, BorderType, Padding, Paragraph, Widget},
 };
 
-use crate::database::models::Job;
+use crate::app::App;
 
-pub fn render_job_info_block(buf: &mut Buffer, area: Rect, job: &Job) {
+pub fn render_job_info_block(buf: &mut Buffer, area: Rect, app: &App) {
     let instructions = Line::from(vec![
         " [S]".blue().bold(),
         "tart ".gray(),
@@ -26,15 +26,26 @@ pub fn render_job_info_block(buf: &mut Buffer, area: Rect, job: &Job) {
         .title(current_session_time_title.right_aligned())
         .title_bottom(instructions.centered());
 
-    Paragraph::new(vec![
-        Line::raw(format!("Project: {}", job.name)),
-        Line::raw(format!(
-            "Total time: {:02}:{:02}:{:02}",
-            job.duration / 3600,
-            (job.duration % 3600) / 60,
-            job.duration % 60
-        )),
-    ])
-    .block(block)
-    .render(area, buf);
+    if let Some(current_job_id) = app.current_job_id {
+        
+            let job = app.jobs.iter().find(|job| job.id == current_job_id);
+            if let Some(job) = job {
+            Paragraph::new(vec![
+                Line::raw(format!("Project: {}", job.name)),
+                Line::raw(format!(
+                    "Total time: {:02}:{:02}:{:02}",
+                    job.duration / 3600,
+                    (job.duration % 3600) / 60,
+                    job.duration % 60
+                )),
+            ])
+            .block(block)
+            .render(area, buf);
+        } else {
+            log::warn!("App::render_job_info_block - No job found for id {current_job_id}");
+            Paragraph::new(vec![Line::raw("No job selected")]).block(block).render(area, buf);
+        }
+    } else {
+        Paragraph::new(vec![Line::raw("No job selected")]).block(block).render(area, buf);
+    }
 }

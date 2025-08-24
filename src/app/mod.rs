@@ -22,11 +22,10 @@ pub struct App {
     mode: InputMode,
     pub table_state: ratatui::widgets::TableState,
     pub jobs: Vec<Job>,
-    current_job_id: Option<u64>,
-    current_job_session_seconds: Option<u64>,
-    pub selected_job_index: usize,
-    filter_text: String,
-    edit_buffer: String,
+    pub current_job_id: Option<u64>,
+    pub current_job_session_seconds: Option<u64>,
+    pub filter_text: String,
+    pub edit_buffer: String,
 }
 
 impl App {
@@ -41,7 +40,6 @@ impl App {
         log::debug!("Initial app state: {self:?}");
 
         // Temporary: populate with some dummy jobs
-
         self.jobs = vec![
             Job {
                 id: 1,
@@ -85,7 +83,6 @@ impl App {
                 ended_at: None,
             },
         ];
-        self.table_state.select(Some(0));
 
         while !self.exit {
             // Draw frame
@@ -142,15 +139,21 @@ impl App {
 
     pub fn select_job(&mut self) {
         if let Some(selected) = self.table_state.selected() {
-            self.selected_job_index = selected;
+            self.current_job_id = Some(self.jobs[selected].id);
         }
     }
 
     pub fn delete_job(&mut self) {
         if let Some(selected) = self.table_state.selected() {
             log::info!("App::delete_job - Deleting job at index {selected}");
-            self.jobs.remove(selected);
-            // Adjust selection
+            let removed_job = self.jobs.remove(selected);
+            // Adjust selected job id
+            if let Some(current_job_id) = self.current_job_id {
+                if current_job_id == removed_job.id {
+                    self.current_job_id = None;
+                }
+            }
+            // Adjust table selection
             if self.jobs.is_empty() {
                 self.table_state.select(None);
             } else if selected >= self.jobs.len() {
