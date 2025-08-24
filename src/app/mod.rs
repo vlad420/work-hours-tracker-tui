@@ -126,6 +126,7 @@ impl App {
     pub fn next(&mut self) {
         let i = match self.table_state.selected() {
             Some(i) if i + 1 < self.jobs.len() => i + 1,
+            Some(i) if i == self.jobs.len() - 1 => i,
             _ => 0,
         };
         self.table_state.select(Some(i));
@@ -133,7 +134,7 @@ impl App {
 
     pub fn prev(&mut self) {
         let i = match self.table_state.selected() {
-            Some(0) | None => self.jobs.len() - 1,
+            Some(0) | None => 0,
             Some(i) => i - 1,
         };
         self.table_state.select(Some(i));
