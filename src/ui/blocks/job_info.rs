@@ -16,8 +16,19 @@ pub fn render_job_info_block(buf: &mut Buffer, area: Rect, app: &App) {
         "ause ".gray(),
     ]);
 
-    let current_session_time_title = Line::from(format!(" {} ", app.current_job_session_seconds.unwrap_or(0)).cyan().bold());
-    let title = Line::from(vec![" Cronometer ".into(), "Activ ".green().bold()]);
+    let seconds = app.current_job_session_seconds.unwrap_or(0);
+    let current_session_time_title = Line::from(format!(
+        " {:02}:{:02}:{:02} ",
+        seconds / 3600,
+        (seconds % 3600) / 60,
+        seconds % 60
+    ).cyan().bold());
+    let status_text = if app.is_timer_running() {
+        "Pornit ".green().bold()
+    } else {
+        "Pauză ".yellow().bold()
+    };
+    let title = Line::from(vec![" Cronometer ".into(), status_text]);
 
     let block = Block::bordered()
         .border_type(BorderType::Rounded)

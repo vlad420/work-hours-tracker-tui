@@ -39,8 +39,13 @@ impl App {
         &self.mode
     }
 
+    /// Check if timer is running
+    pub fn is_timer_running(&self) -> bool {
+        self.timer_running
+    }
+
     // Application Main loop
-    pub fn run(mut self, mut terminal: DefaultTerminal) -> Result<()> {
+    pub fn run(mut self, mut terminal: DefaultTerminal) -> Result<()> { 
         log::info!("App::run - Starting application main loop");
         log::debug!("Initial app state: {self:?}");
 
@@ -154,10 +159,16 @@ impl App {
             if let Some(current_id) = self.current_job_id {
                 self.save_session_to_job(current_id);
             }
-            
+
+            // Pause job if running
+            if self.timer_running {
+                self.pause_job();
+            }
+
+
             // Switch to new job
             self.current_job_id = Some(self.jobs[selected].id);
-            
+
             // Load session from new job
             self.load_session_from_job(self.jobs[selected].id);
         }
