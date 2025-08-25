@@ -9,7 +9,10 @@ use ratatui::{
 
 use color_eyre::Result;
 
-use crate::database::models::{Job, JobStatus, PaidStatus};
+use crate::database::{
+    models::Job,
+    operations::Database,
+};
 
 #[derive(Debug, Default)]
 pub enum InputMode {
@@ -18,7 +21,7 @@ pub enum InputMode {
     EditJob,
     FilterJobs,
 }
-#[derive(Debug, Default)]
+#[derive(Debug)]
 pub struct App {
     exit: bool,
     mode: InputMode,
@@ -31,9 +34,34 @@ pub struct App {
     timer_running: bool,
     accumulated_session_seconds: u64,
     current_session_start: Option<chrono::DateTime<chrono::Utc>>,
+    database: Database,
 }
 
 impl App {
+    /// Create a new App instance with database connection
+    pub fn new() -> Result<Self> {
+        log::info!("App::new - Creating new App instance");
+        let database = Database::new()?;
+        let jobs = database.load_jobs()?;
+        
+        log::info!("App::new - Loaded {} jobs from database", jobs.len());
+        
+        Ok(App {
+            exit: false,
+            mode: InputMode::default(),
+            table_state: ratatui::widgets::TableState::default(),
+            jobs,
+            current_job_id: None,
+            current_job_session_seconds: None,
+            filter_text: String::new(),
+            edit_buffer: String::new(),
+            timer_running: false,
+            accumulated_session_seconds: 0,
+            current_session_start: None,
+            database,
+        })
+    }
+
     /// Get the current input mode
     pub fn mode(&self) -> &InputMode {
         &self.mode
@@ -49,50 +77,7 @@ impl App {
         log::info!("App::run - Starting application main loop");
         log::debug!("Initial app state: {self:?}");
 
-        // Temporary: populate with some dummy jobs
-        self.jobs = vec![
-            Job {
-                id: 1,
-                name: String::from("Proiectul Phoenix"),
-                duration: 10 * 3600 + 25 * 60,
-                status: JobStatus::Completed,
-                paid_status: PaidStatus::Paid,
-                created_at: chrono::DateTime::parse_from_rfc3339("2025-07-23T00:00:00Z")
-                    .unwrap()
-                    .into(),
-                ended_at: Some(
-                    chrono::DateTime::parse_from_rfc3339("2025-08-23T00:00:00Z")
-                        .unwrap()
-                        .into(),
-                ),
-            },
-            Job {
-                id: 2,
-                name: String::from("Proiectul Apollo"),
-                duration: 5 * 3600 + 15 * 60,
-                status: JobStatus::Completed,
-                paid_status: PaidStatus::Pending,
-                created_at: chrono::DateTime::parse_from_rfc3339("2025-07-25T00:00:00Z")
-                    .unwrap()
-                    .into(),
-                ended_at: Some(
-                    chrono::DateTime::parse_from_rfc3339("2025-08-20T00:00:00Z")
-                        .unwrap()
-                        .into(),
-                ),
-            },
-            Job {
-                id: 3,
-                name: String::from("Proiectul Hermes"),
-                duration: 2 * 3600 + 30 * 60,
-                status: JobStatus::Running,
-                paid_status: PaidStatus::Pending,
-                created_at: chrono::DateTime::parse_from_rfc3339("2025-08-01T00:00:00Z")
-                    .unwrap()
-                    .into(),
-                ended_at: None,
-            },
-        ];
+        // Jobs are already loaded from database in App::new()
 
         while !self.exit {
             // Draw frame
@@ -102,25 +87,29 @@ impl App {
             }
 
             // Poll for events with 250ms timeout
-            if let Err(e) = event::poll(Duration::from_millis(250)) {
-                log::error!("Failed to poll for events: {e}");
-                return Err(e.into());
-            } else if event::poll(Duration::from_millis(250))? {
-                // Handle Events (keyboard events only)
-                match event::read() {
-                    Ok(Event::Key(key)) => {
-                        log::trace!("Received key event: {key:?}");
-                        self.handle_key(key);
-                    },
-                    Ok(_) => {}, // Ignore non-key events
-                    Err(e) => {
-                        log::error!("Failed to read event: {e}");
-                        return Err(e.into());
+            match event::poll(Duration::from_millis(250)) {
+                Ok(true) => {
+                    // Event available - handle it
+                    match event::read() {
+                        Ok(Event::Key(key)) => {
+                            log::trace!("Received key event: {key:?}");
+                            self.handle_key(key);
+                        },
+                        Ok(_) => {}, // Ignore non-key events
+                        Err(e) => {
+                            log::error!("Failed to read event: {e}");
+                            return Err(e.into());
+                        }
                     }
+                },
+                Ok(false) => {
+                    // Timeout occurred - update timer if running
+                    self.update_timer();
+                },
+                Err(e) => {
+                    log::error!("Failed to poll for events: {e}");
+                    return Err(e.into());
                 }
-            } else {
-                // Timeout occurred - update timer if running
-                self.update_timer();
             }
         }
 
@@ -195,6 +184,15 @@ impl App {
         if let Some(selected) = self.table_state.selected() {
             log::info!("App::delete_job - Deleting job at index {selected}");
             let removed_job = self.jobs.remove(selected);
+            
+            // Delete from database
+            if let Err(e) = self.database.delete_job(removed_job.id) {
+                log::error!("Failed to delete job from database: {e}");
+                // Re-add the job if database deletion failed
+                self.jobs.insert(selected, removed_job);
+                return;
+            }
+            
             // Adjust selected job id
             if let Some(current_job_id) = self.current_job_id {
                 if current_job_id == removed_job.id {
@@ -212,6 +210,52 @@ impl App {
         } else {
             log::warn!("App::delete_job - No job selected to delete");
         }
+    }
+
+    /// Create a new job
+    pub fn create_job(&mut self, job_name: String) -> Result<()> {
+        log::info!("App::create_job - Creating job with name '{}'", job_name);
+        
+        let job = self.database.create_job(job_name)?;
+        self.jobs.push(job);
+        
+        // Select the new job
+        let new_index = self.jobs.len() - 1;
+        self.table_state.select(Some(new_index));
+        
+        log::info!("Job created successfully");
+        Ok(())
+    }
+
+    /// Update job name
+    pub fn update_job_name(&mut self, job_id: u64, new_name: String) -> Result<()> {
+        log::info!("App::update_job_name - Updating job {} name to '{}'", job_id, new_name);
+        
+        self.database.update_job_name(job_id, new_name)?;
+        
+        // Update in local jobs list
+        if let Some(job) = self.jobs.iter_mut().find(|j| j.id == job_id) {
+            job.name = self.database.get_job_by_id(job_id)
+                .map(|j| j.name)
+                .unwrap_or(job.name.clone());
+        }
+        
+        Ok(())
+    }
+
+    /// Filter jobs by name
+    pub fn filter_jobs(&mut self, pattern: &str) {
+        log::info!("App::filter_jobs - Filtering jobs by pattern '{}'", pattern);
+        self.jobs = self.database.filter_jobs_by_name(pattern);
+        self.table_state.select(None);
+    }
+
+    /// Reload all jobs (clear filter)
+    pub fn reload_all_jobs(&mut self) -> Result<()> {
+        log::info!("App::reload_all_jobs - Reloading all jobs");
+        self.jobs = self.database.load_jobs()?;
+        self.table_state.select(None);
+        Ok(())
     }
 
     pub fn start_job(&mut self) {
@@ -274,6 +318,12 @@ impl App {
     fn save_session_to_job(&mut self, job_id: u64) {
         if let Some(job) = self.jobs.iter_mut().find(|j| j.id == job_id) {
             job.duration = self.accumulated_session_seconds;
+            
+            // Persist to database
+            if let Err(e) = self.database.update_job_duration(job_id, self.accumulated_session_seconds) {
+                log::error!("Failed to save job duration to database: {e}");
+            }
+            
             log::debug!("App::save_session_to_job - Saved {} seconds to job {}", 
                        self.accumulated_session_seconds, job_id);
         }

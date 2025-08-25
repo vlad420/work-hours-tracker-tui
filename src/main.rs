@@ -19,7 +19,14 @@ fn main() -> Result<()> {
 
     // 2. Run the application in a loop until the user exits the app
     log::info!("Starting main application loop");
-    let app_result = App::default().run(terminal);
+    let app_result = match App::new() {
+        Ok(app) => app.run(terminal),
+        Err(e) => {
+            log::error!("Failed to initialize application: {e}");
+            ratatui::restore();
+            return Err(e);
+        }
+    };
 
     // 3. Restore the terminal back to its original state
     log::debug!("Restoring terminal state");
